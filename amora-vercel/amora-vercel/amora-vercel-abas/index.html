@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Amora Store Imports</title>
+<style>
+:root{--bg:#f4f4f2;--bar:#2b2b2b;--tx:#f4f4f2;--on:#fff;--onTx:#2b2b2b;--line:#555}
+@media (prefers-color-scheme:dark){:root{--bg:#1d1d1d}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg)}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+nav{background:var(--bar);display:flex;gap:8px;padding:10px 12px;overflow-x:auto;justify-content:center;flex:0 0 auto}
+nav button{font:inherit;font-size:14px;color:var(--tx);background:transparent;border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer;white-space:nowrap}
+nav button[aria-selected="true"]{background:var(--on);color:var(--onTx);border-color:var(--on)}
+.frames{flex:1 1 auto;position:relative;min-height:0}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:var(--bg)}
+iframe.on{display:block}
+</style>
+</head>
+<body>
+<nav role="tablist" aria-label="Vitrines">
+<button role="tab" data-t="cosmeticos">Cosméticos</button>
+<button role="tab" data-t="victorias-secret">Victoria’s Secret</button>
+<button role="tab" data-t="doces">Doces e bebidas</button>
+</nav>
+<div class="frames">
+<iframe data-t="cosmeticos" title="Cosméticos"></iframe>
+<iframe data-t="victorias-secret" title="Victoria’s Secret"></iframe>
+<iframe data-t="doces" title="Doces e bebidas"></iframe>
+</div>
+<script>
+var tabs=[].slice.call(document.querySelectorAll('nav button')),
+    frames=[].slice.call(document.querySelectorAll('iframe')),
+    names=tabs.map(function(b){return b.dataset.t});
+function show(n){
+  if(names.indexOf(n)<0)n=names[0];
+  tabs.forEach(function(b){b.setAttribute('aria-selected',b.dataset.t===n)});
+  frames.forEach(function(f){
+    var on=f.dataset.t===n;
+    f.classList.toggle('on',on);
+    if(on&&!f.getAttribute('src'))f.setAttribute('src',n+'/');
+  });
+}
+tabs.forEach(function(b){b.addEventListener('click',function(){
+  show(b.dataset.t);
+  try{history.replaceState(null,'','#'+b.dataset.t)}catch(e){}
+})});
+addEventListener('hashchange',function(){show(location.hash.slice(1))});
+show(location.hash.slice(1));
+</script>
+</body>
+</html>
